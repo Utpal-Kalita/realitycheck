@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RealityCheck: follow the evidence</title>
+<style>
+:root{--bg:#0a1424;--panel:#101d33;--line:#1f3151;--text:#e9e6dc;--mute:#93a0b8;--blue:#5aa2ff;--green:#4fc08d;--red:#ef6a6a;--amber:#e2b04a;--grey:#8591a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Georgia,"Times New Roman",serif}
+.sans,button,input,textarea,.tag,.small{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.logo{font-weight:700;letter-spacing:.04em;font-size:18px}.logo b{color:var(--blue)}
+.tagline{color:var(--mute);font-size:14px;font-style:italic}
+main{max-width:980px;margin:0 auto;padding:36px 20px 80px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:8px 0 10px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 26px;font-size:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+textarea{width:100%;min-height:110px;background:#0b172a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:16px;resize:vertical}
+textarea:focus{outline:2px solid var(--blue)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{cursor:pointer;border:1px solid var(--line);background:#16264a;color:var(--text);padding:9px 14px;border-radius:8px;font-size:14px}
+button:hover{border-color:var(--blue)}
+button.go{background:var(--blue);color:#06111f;font-weight:700;border-color:var(--blue);padding:11px 22px;font-size:15px;letter-spacing:.05em}
+button:disabled{opacity:.5;cursor:wait}
+.hint{color:var(--mute);font-size:13px}
+.examples{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.examples button{font-size:13px;padding:6px 10px;color:var(--mute)}
+#thumb{max-height:60px;border-radius:6px;border:1px solid var(--line);display:none}
+.stages{margin:26px 0;padding:0;list-style:none}
+.stages li{padding:6px 0 6px 26px;position:relative;color:var(--mute);font-size:14px}
+.stages li:before{content:"";position:absolute;left:4px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.stages li.cur:before{animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+.stages .t{color:var(--blue);margin-right:8px;font-variant-numeric:tabular-nums}
+.err{background:#3a1620;border:1px solid #7b2c3c;border-radius:8px;padding:12px;margin:20px 0;font-size:14px}
+.claim{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}
+.claim h3{margin:0 0 8px;font-size:18px;font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-right:6px}
+.v-supported{background:#143a2b;color:var(--green)}.v-contradicted{background:#401b22;color:var(--red)}.v-partially_supported{background:#3d3115;color:var(--amber)}.v-inconclusive{background:#222c3d;color:var(--grey)}
+.ev{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:10px 0}
+.ev.supports{border-color:var(--green)}.ev.contradicts{border-color:var(--red)}
+.ev a{color:var(--blue);word-break:break-word}
+.ev q{display:block;font-style:italic;margin:4px 0;color:#d7d3c6}
+.small{font-size:13px;color:var(--mute)}
+.meter{height:6px;background:#0b172a;border-radius:4px;width:140px;display:inline-block;vertical-align:middle;margin:0 8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue)}
+.graphwrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:22px 0;overflow:auto}
+svg text{font-family:system-ui,sans-serif;font-size:12px;fill:var(--text)}
+svg .node{cursor:pointer}
+.legend span{display:inline-block;margin-right:14px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.replay{margin:22px 0}
+.replay div{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mute);padding:2px 0}
+.replay b{color:var(--blue);font-weight:400;margin-right:10px}
+.limits{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-top:34px;color:var(--mute);font-size:14px}
+h2{font-size:20px;margin:30px 0 6px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header><div class="logo sans">REALITY<b>CHECK</b></div><div class="tagline">Don't trust the claim. Follow the evidence.</div></header>
+<main>
+  <h1>The truth deserves an investigation.</h1>
+  <p class="sub">Investigate claims. Discover evidence. Understand what's actually happening.</p>
+  <div class="box">
+    <textarea id="inp" placeholder="Paste a claim, paste an article URL, or upload a screenshot of a post..."></textarea>
+    <div class="row">
+      <button class="go" id="go">INVESTIGATE &rarr;</button>
+      <button id="imgbtn" type="button">Upload screenshot</button>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <img id="thumb" alt="Selected screenshot">
+      <span class="hint" id="imgname"></span>
+    </div>
+    <div class="examples" id="examples"></div>
+  </div>
+
+  <ul class="stages" id="stages"></ul>
+  <div id="out"></div>
+
+  <div class="limits sans">
+    <b>What RealityCheck can and cannot do.</b> It searches Wikipedia, PubMed and the live web (via Tavily search) and judges a claim only against the passages it retrieved. Every quote is checked to be a literal piece of the source text; anything else is dropped. It is strongest on encyclopedic, medical and science claims. Web results vary in quality, so read the source before trusting it. Very recent news, local events and social-media-only claims can still come back <i>inconclusive</i>, which means "not enough evidence found here", not "false". The confidence label shows how much evidence was found, not the probability that a claim is true. AI models (Groq gpt-oss and Google Gemini) extract claims and classify passages and can make mistakes: open the sources.
+  </div>
+</main>
+<footer>RealityCheck &middot; built for LaunchPad Hacks &middot; AI-assisted build, disclosed</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (/^https:\/\/[^\s"<>]+$/.test(u) ? u : "#");
+const LABEL = { supported: "Supported", contradicted: "Contradicted", partially_supported: "Partially supported", inconclusive: "Inconclusive" };
+const COLOR = { supports: "#4fc08d", contradicts: "#ef6a6a", neutral: "#8591a8" };
+let image = null;
+
+const EXAMPLES = [
+  "Humans only use 10% of their brains.",
+  "Vitamin C prevents the common cold, and Linus Pauling won two Nobel Prizes.",
+  "Drinking coffee causes permanent kidney damage.",
+  "The Great Wall of China is the only man-made structure visible from the Moon."
+];
+$("examples").innerHTML = EXAMPLES.map((e, i) => `<button type="button" data-i="${i}">${esc(e.length > 48 ? e.slice(0, 46) + "..." : e)}</button>`).join("");
+$("examples").onclick = (e) => { const i = e.target.dataset.i; if (i != null) { $("inp").value = EXAMPLES[i]; clearImage(); } };
+
+$("imgbtn").onclick = () => $("file").click();
+function clearImage() { image = null; $("thumb").style.display = "none"; $("imgname").textContent = ""; $("file").value = ""; }
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if (!f) return;
+  const bmp = await createImageBitmap(f);
+  const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL("image/jpeg", 0.85);
+  image = { mime: "image/jpeg", data: url.split(",")[1] };
+  $("thumb").src = url; $("thumb").style.display = "block"; $("imgname").textContent = f.name;
+};
+
+$("go").onclick = async () => {
+  const text = $("inp").value.trim();
+  if (!text && !image) { $("out").innerHTML = '<div class="err sans">Paste a claim, a URL, or upload a screenshot first.</div>'; return; }
+  $("go").disabled = true; $("out").innerHTML = ""; $("stages").innerHTML = "";
+  history.replaceState(null, "", location.pathname);
+  try {
+    const r = await fetch("/api/investigate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, image }) });
+    if (!r.ok && !(r.headers.get("content-type") || "").includes("ndjson")) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "HTTP " + r.status); }
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = ""; let result = null;
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let k; while ((k = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, k); buf = buf.slice(k + 1); if (!line.trim()) continue;
+        const m = JSON.parse(line);
+        if (m.type === "event") stage(m);
+        else if (m.type === "error") throw new Error(m.error);
+        else if (m.type === "result") result = m;
+      }
+    }
+    if (!result) throw new Error("The investigation ended without a result. Try again.");
+    render(result, true);
+  } catch (e) {
+    $("out").innerHTML = `<div class="err sans">${esc(e.message || e)}</div>`;
+  } finally { $("go").disabled = false; }
+};
+
+function stage(m) {
+  const ul = $("stages"); ul.querySelectorAll(".cur").forEach((x) => x.classList.remove("cur"));
+  const li = document.createElement("li"); li.className = "cur";
+  li.innerHTML = `<span class="t">${(m.t / 1000).toFixed(1)}s</span>${esc(m.msg)}`; ul.appendChild(li);
+}
+
+function render(res, canShare) {
+  $("stages").innerHTML = "";
+  let h = "";
+  if (res.sourceUrl) h += `<p class="small sans">Investigated article: ${esc(res.sourceUrl)}</p>`;
+  if (!res.claims || !res.claims.length) h += `<div class="err sans">${esc(res.note || "No checkable factual claim found.")}</div>`;
+  else {
+    const counts = {}; res.claims.forEach((c) => (counts[c.verdict] = (counts[c.verdict] || 0) + 1));
+    h += `<h2>Investigation report</h2><p class="small sans">${res.claims.length} claim${res.claims.length > 1 ? "s" : ""} investigated independently. ` +
+      Object.keys(counts).map((v) => `<span class="tag v-${v}">${counts[v]} ${LABEL[v]}</span>`).join("") + `</p>`;
+    h += `<div class="graphwrap"><svg id="graph"></svg><div class="legend sans"><span><i style="background:#4fc08d"></i>supports</span><span><i style="background:#ef6a6a"></i>contradicts</span><span><i style="background:#8591a8"></i>context only</span><span>Click a source to open it.</span></div></div>`;
+    res.claims.forEach((c) => {
+      const n = c.evidence.length; const q = c.evidence.filter((e) => e.quote).length;
+      h += `<div class="claim"><h3>${esc(c.id)}. ${esc(c.text)}</h3>
+        <div class="sans"><span class="tag v-${esc(c.verdict)}">${esc(LABEL[c.verdict] || c.verdict)}</span>
+        <span class="small">Evidence found: ${esc(c.confidence)}<span class="meter"><i style="width:${c.confidence === "high" ? 100 : c.confidence === "medium" ? 60 : 25}%"></i></span>${n} passage${n === 1 ? "" : "s"}, ${q} verified quote${q === 1 ? "" : "s"}</span></div>
+        <p>${esc(c.summary)}</p>`;
+      c.evidence.forEach((e) => {
+        h += `<div class="ev ${esc(e.stance)}"><span class="tag sans" style="background:#16264a;color:${COLOR[e.stance] || "#8591a8"}">${esc(e.stance)}</span><a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">${esc(e.source)}: ${esc(e.title)}</a>` +
+          (e.quote ? `<q>${esc(e.quote)}</q><span class="small sans">Exact text found in the source.</span>` : "") +
+          (e.why ? `<div class="small sans">${esc(e.why)}</div>` : "") + `</div>`;
+      });
+      if (c.unverifiable) h += `<p class="small sans"><b>What this cannot tell us:</b> ${esc(c.unverifiable)}</p>`;
+      h += `<p class="small sans">Searched: Wikipedia for ${esc((c.searched.wikipedia || []).join(" / "))}${c.searched.pubmed ? "; PubMed for " + esc(c.searched.pubmed) : ""}${c.searched.web ? "; web search for the claim text" : ""}.</p></div>`;
+    });
+  }
+  if (res.events && res.events.length) {
+    h += `<h2>Investigation replay</h2><p class="small sans">Recorded processing events from this run, with real timings.</p><div class="replay">` +
+      res.events.map((e) => `<div><b>${(e.t / 1000).toFixed(1)}s</b>${esc(e.msg)}</div>`).join("") + `</div>`;
+  }
+  if (canShare) h += `<div class="row"><button id="share" class="sans">Copy shareable report link</button><span class="hint" id="sharemsg"></span></div>`;
+  $("out").innerHTML = h;
+  if (res.claims && res.claims.length) drawGraph(res);
+  if (canShare) $("share").onclick = async () => {
+    const slim = { ...res }; delete slim.type;
+    const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(slim))));
+    const link = location.origin + location.pathname + "#r=" + b64;
+    history.replaceState(null, "", "#r=" + b64);
+    try { await navigator.clipboard.writeText(link); $("sharemsg").textContent = "Link copied. It contains the whole report, no account needed."; } catch (e) { $("sharemsg").textContent = "Link is in the address bar."; }
+  };
+}
+
+function drawGraph(res) {
+  const claims = res.claims; const W = 920;
+  const rowH = 44; let y = 0; const nodes = []; const lines = [];
+  const rootY = 20;
+  const colX = [40, 330, 640]; // claim col, source col
+  const cy0 = 70; let cy = cy0; const items = [];
+  claims.forEach((c) => {
+    const eh = Math.max(1, c.evidence.length) * rowH;
+    items.push({ c, top: cy, h: eh }); cy += eh + 16;
+  });
+  const H = cy + 10;
+  const svg = $("graph"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", "100%");
+  let s = "";
+  const rx = 20, ry = H / 2;
+  s += `<rect x="4" y="${ry - 40}" width="120" height="80" rx="8" fill="#16264a" stroke="#5aa2ff"/><text x="64" y="${ry - 6}" text-anchor="middle" font-weight="700">ORIGINAL</text><text x="64" y="${ry + 12}" text-anchor="middle" font-weight="700">INPUT</text>`;
+  items.forEach(({ c, top, h }) => {
+    const my = top + h / 2;
+    const vc = { supported: "#4fc08d", contradicted: "#ef6a6a", partially_supported: "#e2b04a", inconclusive: "#8591a8" }[c.verdict];
+    s += `<path d="M124 ${ry} C 170 ${ry}, 170 ${my}, 220 ${my}" stroke="#2c4470" fill="none" stroke-width="2"/>`;
+    s += `<rect x="220" y="${my - 30}" width="230" height="60" rx="8" fill="#101d33" stroke="${vc}" stroke-width="2"/>`;
+    const t = c.text.length > 62 ? c.text.slice(0, 60) + "..." : c.text;
+    s += `<text x="232" y="${my - 10}" font-weight="700">${esc(c.id)} · ${esc(LABEL[c.verdict])}</text>`;
+    s += `<text x="232" y="${my + 8}">${esc(t.slice(0, 34))}</text><text x="232" y="${my + 22}">${esc(t.slice(34, 68))}</text>`;
+    if (!c.evidence.length) s += `<text x="500" y="${my + 4}" fill="#8591a8" style="fill:#8591a8">no sources found</text>`;
+    c.evidence.forEach((e, k) => {
+      const ey = top + k * rowH + rowH / 2; const col = COLOR[e.stance] || COLOR.neutral;
+      s += `<path d="M450 ${my} C 480 ${my}, 480 ${ey}, 510 ${ey}" stroke="${col}" fill="none" stroke-width="2.5"/>`;
+      const label = (e.source + ": " + e.title).slice(0, 46);
+      s += `<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer"><g class="node"><rect x="510" y="${ey - 17}" width="400" height="34" rx="7" fill="#0b172a" stroke="${col}"/><text x="522" y="${ey + 4}">${esc(label)}${e.quote ? " ✓" : ""}</text></g></a>`;
+    });
+  });
+  svg.innerHTML = s;
+}
+
+if (location.hash.startsWith("#r=")) {
+  try {
+    const bytes = Uint8Array.from(atob(location.hash.slice(3)), (c) => c.charCodeAt(0));
+    render(JSON.parse(new TextDecoder().decode(bytes)), false);
+  } catch (e) { $("out").innerHTML = '<div class="err sans">That report link is damaged.</div>'; }
+}
+</script>
+</body>
+</html>
